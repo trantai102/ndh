@@ -381,7 +381,7 @@
       const errBox = document.getElementById('loginError');
       errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span><span>Đang đăng nhập &amp; đồng bộ...</span>';
+      btn.textContent = 'Đang đăng nhập...';
 
       const username = document.getElementById('loginUsername').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
