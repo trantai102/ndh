@@ -1,0 +1,13 @@
+{
+  "name": "viettel-ndh-auto-reader",
+  "version": "1.0.0",
+  "description": "Web app đọc tin tự động Người Đồng Hành Viettel (nguoidonghanh.viettel.vn/tin-chua-doc)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "express": "^4.21.1"
+  }
+}

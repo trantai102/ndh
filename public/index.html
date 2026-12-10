@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ lý Đọc Tin Tự Động · Người Đồng Hành Viettel</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f1ea;
+      background-image: radial-gradient(rgba(180, 155, 130, 0.14) 1px, transparent 0);
+      background-size: 22px 22px;
+      color: #1f2937;
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(31, 41, 55, 0.06);
+      border: 1px solid #eadfd4;
+    }
+    .info-box {
+      background: #faf9f7;
+      border: 1px solid #ede7df;
+      border-radius: 12px;
+    }
+    .viettel-red { background-color: #d92027; }
+    .viettel-red:hover { background-color: #bc181f; }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+  <main class="max-w-md mx-auto px-3.5 pt-4 space-y-4">
+    <!-- Top Account Bar -->
+    <div class="flex items-center justify-between gap-2 bg-white/85 backdrop-blur px-3.5 py-2.5 rounded-xl border border-[#eadfd4] text-xs">
+      <div class="flex items-center gap-1.5 font-bold text-gray-800 truncate">
+        <span class="text-[#d92027]">●</span>
+        <span id="topAccountLabel">Chưa đăng nhập</span>
+      </div>
+      <button id="openLoginModalBtn" type="button" class="px-3 py-1.5 rounded-lg font-bold text-white viettel-red shrink-0">
+        Đăng nhập
+      </button>
+    </div>
+
+    <!-- Profile Card -->
+    <section class="card p-5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h1 id="uUsername" class="text-2xl font-extrabold text-gray-900">taitc4</h1>
+          <p id="uSubtitle" class="text-sm text-gray-500 mt-0.5">Nhân viên Viettel</p>
+        </div>
+        <button id="syncBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">
+          ↻ Đồng bộ
+        </button>
+      </div>
+
+      <div class="info-box mt-4 p-3.5 space-y-2 text-xs sm:text-sm">
+        <div class="grid grid-cols-[90px_1fr] gap-2">
+          <span class="text-gray-500">Đơn vị</span>
+          <span id="uUnit" class="font-medium text-gray-800">-</span>
+        </div>
+        <div class="grid grid-cols-[90px_1fr] gap-2">
+          <span class="text-gray-500">Bộ phận</span>
+          <span id="uDept" class="font-medium text-gray-800">-</span>
+        </div>
+        <div class="grid grid-cols-[90px_1fr] gap-2">
+          <span class="text-gray-500">Chức danh</span>
+          <span id="uRole" class="font-medium text-gray-800">-</span>
+        </div>
+        <div class="grid grid-cols-[90px_1fr] gap-2">
+          <span class="text-gray-500">Email</span>
+          <span id="uEmail" class="font-medium text-gray-800 truncate">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Card -->
+    <section class="card p-5 space-y-4">
+      <div id="statusBanner" class="rounded-xl border border-red-200 bg-red-50/70 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <p id="bannerText" class="text-xs sm:text-sm font-bold text-gray-900">Đăng nhập bằng tài khoản Viettel để bắt đầu</p>
+          <button id="openLoginFromBanner" type="button" class="text-xs font-bold text-[#d92027] shrink-0">Đăng nhập →</button>
+        </div>
+        <div class="w-full h-1.5 bg-red-100 rounded-full overflow-hidden mt-2.5">
+          <div id="progressFill" class="h-full bg-[#d92027] transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 3 Stats -->
+      <div class="grid grid-cols-3 divide-x divide-gray-200 text-center py-1">
+        <div>
+          <div id="statRead" class="text-3xl font-extrabold text-gray-900">0</div>
+          <div class="text-xs text-gray-500 mt-1">Bài đã đọc</div>
+        </div>
+        <div>
+          <div id="statRuns" class="text-3xl font-extrabold text-gray-900">0</div>
+          <div class="text-xs text-gray-500 mt-1">Số lượt đọc</div>
+        </div>
+        <div>
+          <div id="statUnread" class="text-3xl font-extrabold text-[#d92027]">0</div>
+          <div class="text-xs text-gray-500 mt-1">Bài chưa đọc</div>
+        </div>
+      </div>
+
+      <button id="autoReadBtn" type="button" class="w-full viettel-red text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition-all">
+        📖 Đọc tự động &amp; tóm tắt bài →
+      </button>
+
+      <p class="text-xs text-gray-600 leading-relaxed">
+        🤖 <strong>Trợ lý đọc tin:</strong> tự động vào <code>/tin-chua-doc</code> đọc hết Tin phải đọc, lọc riêng bài có câu hỏi bắt buộc trả lời và tóm tắt ý chính.
+      </p>
+
+      <!-- Daily Auto Read Toggle -->
+      <div class="info-box p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm text-gray-900">🤖 Đọc tự động hằng ngày</div>
+            <div class="text-xs text-gray-500">Hệ thống tự đọc lúc <span id="scheduleLabel">03:00</span> sáng</div>
+          </div>
+          <button id="dailyToggle" type="button" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-gray-300 p-1 transition-colors">
+            <span id="dailyThumb" class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform translate-x-0"></span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-xs pt-2 border-t border-[#e8dfd5]">
+          <span id="scheduleStatus" class="text-gray-500 font-medium">Chưa bật.</span>
+          <input id="scheduleTimeInput" type="time" value="03:00" class="px-2 py-1 rounded border border-gray-300 bg-white text-gray-800 font-semibold" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Articles Box -->
+    <section id="quizSection" class="card p-4 hidden space-y-2 border-amber-300 bg-amber-50/70">
+      <h2 class="text-sm font-extrabold text-amber-900">📝 Bài có câu hỏi (bấm để tự trả lời)</h2>
+      <div id="quizList" class="space-y-1.5 text-xs"></div>
+    </section>
+
+    <!-- Summaries Box -->
+    <section id="summarySection" class="card p-4 hidden space-y-3">
+      <h2 class="text-sm font-extrabold text-gray-900">📰 Tóm tắt các bài vừa đọc</h2>
+      <div id="summaryList" class="space-y-2.5 text-xs"></div>
+    </section>
+  </main>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <form id="loginForm" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900">Đăng nhập Người Đồng Hành</h3>
+        <button id="closeLoginBtn" type="button" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <label class="block space-y-1">
+          <span class="text-xs font-semibold text-gray-600">Mã nhân viên / Tài khoản (ví dụ: taitc4)</span>
+          <input id="loginUsername" type="text" required placeholder="taitc4" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:border-[#d92027]" />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-semibold text-gray-600">Mật khẩu Thông tin nhân sự</span>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:border-[#d92027]" />
+        </label>
+        <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer pt-1">
+          <input id="rememberForAuto" type="checkbox" checked class="rounded" />
+          <span>Lưu phiên để hệ thống tự động đọc hằng ngày (03:00 sáng)</span>
+        </label>
+      </div>
+      <div id="loginError" class="hidden text-xs font-semibold text-[#d92027] bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
+      <button id="submitLoginBtn" type="submit" class="w-full py-3 rounded-xl text-sm font-bold viettel-red text-white">
+        Đăng nhập &amp; Đồng bộ Tin phải đọc
+      </button>
+    </form>
+  </div>
+
+  <script>
+    let currentUsername = localStorage.getItem('ndh_active_user') || 'taitc4';
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Có lỗi xảy ra');
+      return data;
+    }
+
+    function renderUser(u) {
+      document.getElementById('uUsername').textContent = u.username;
+      document.getElementById('uSubtitle').textContent = `${u.fullName} · ${u.province}`;
+      document.getElementById('uUnit').textContent = u.unit;
+      document.getElementById('uDept').textContent = u.dept;
+      document.getElementById('uRole').textContent = u.role;
+      document.getElementById('uEmail').textContent = u.email;
+      document.getElementById('topAccountLabel').textContent = u.hasCookie ? `Đã kết nối: ${u.username}` : `Chưa đăng nhập (${u.username})`;
+
+      document.getElementById('statRead').textContent = u.readCount;
+      document.getElementById('statRuns').textContent = u.runsCount;
+      document.getElementById('statUnread').textContent = u.unreadCount;
+
+      const bannerText = document.getElementById('bannerText');
+      const fill = document.getElementById('progressFill');
+      if (!u.hasCookie) {
+        bannerText.textContent = 'Đăng nhập tài khoản Viettel để bắt đầu';
+        fill.style.width = '0%';
+      } else if (u.unreadCount === 0) {
+        bannerText.textContent = 'Đã đọc hết Tin phải đọc hôm nay!';
+        fill.style.width = '100%';
+      } else {
+        bannerText.textContent = `Còn ${u.unreadCount} bài Tin phải đọc chưa xem`;
+        fill.style.width = '35%';
+      }
+
+      const toggle = document.getElementById('dailyToggle');
+      const thumb = document.getElementById('dailyThumb');
+      const status = document.getElementById('scheduleStatus');
+      document.getElementById('scheduleLabel').textContent = u.scheduleTime || '03:00';
+      document.getElementById('scheduleTimeInput').value = u.scheduleTime || '03:00';
+
+      if (u.dailyEnabled) {
+        toggle.classList.replace('bg-gray-300', 'bg-[#d92027]');
+        thumb.classList.replace('translate-x-0', 'translate-x-5');
+        status.textContent = `Đã bật · Tự chạy lúc ${u.scheduleTime}`;
+        status.className = 'text-emerald-700 font-semibold';
+      } else {
+        toggle.classList.replace('bg-[#d92027]', 'bg-gray-300');
+        thumb.classList.replace('translate-x-5', 'translate-x-0');
+        status.textContent = 'Chưa bật.';
+        status.className = 'text-gray-500 font-medium';
+      }
+
+      const quizSec = document.getElementById('quizSection');
+      const quizList = document.getElementById('quizList');
+      if (u.quizArticles && u.quizArticles.length > 0) {
+        quizSec.classList.remove('hidden');
+        quizList.innerHTML = u.quizArticles.map(q =>
+          `<a href="${q.url}" target="_blank" class="block p-2 rounded-lg bg-white border border-amber-200 text-amber-900 font-semibold underline">${q.title}</a>`
+        ).join('');
+      } else {
+        quizSec.classList.add('hidden');
+      }
+
+      const sumSec = document.getElementById('summarySection');
+      const sumList = document.getElementById('summaryList');
+      if (u.summaries && u.summaries.length > 0) {
+        sumSec.classList.remove('hidden');
+        sumList.innerHTML = u.summaries.slice(0, 10).map(s =>
+          `<div class="info-box p-3 space-y-1">
+            <a href="${s.url}" target="_blank" class="font-bold text-gray-900 hover:text-[#d92027] block">${s.title}</a>
+            <p class="text-gray-600">${s.summary}</p>
+          </div>`
+        ).join('');
+      } else {
+        sumSec.classList.add('hidden');
+      }
+    }
+
+    async function loadUser() {
+      const data = await api(`/api/user/${encodeURIComponent(currentUsername)}`);
+      renderUser(data.user);
+      if (!data.user.hasCookie) {
+        openLoginModal();
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginUsername').value = currentUsername;
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    document.getElementById('openLoginModalBtn').addEventListener('click', openLoginModal);
+    document.getElementById('openLoginFromBanner').addEventListener('click', openLoginModal);
+    document.getElementById('closeLoginBtn').addEventListener('click', closeLoginModal);
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitLoginBtn');
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang đăng nhập & đồng bộ...';
+
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const rememberForAuto = document.getElementById('rememberForAuto').checked;
+
+      try {
+        const data = await api('/api/login', 'POST', { username, password, rememberForAuto });
+        currentUsername = data.user.username;
+        localStorage.setItem('ndh_active_user', currentUsername);
+        renderUser(data.user);
+        closeLoginModal();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập & Đồng bộ Tin phải đọc';
+      }
+    });
+
+    document.getElementById('syncBtn').addEventListener('click', async () => {
+      try {
+        const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/sync`, 'POST');
+        renderUser(data.user);
+      } catch (e) {
+        document.getElementById('bannerText').textContent = e.message;
+      }
+    });
+
+    document.getElementById('autoReadBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('autoReadBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang tự động đọc & tóm tắt...';
+      try {
+        const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/auto-read`, 'POST');
+        renderUser(data.user);
+        document.getElementById('bannerText').textContent = `Đã đọc xong ${data.result.readNow} bài!`;
+      } catch (e) {
+        document.getElementById('bannerText').textContent = e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📖 Đọc tự động & tóm tắt bài →';
+      }
+    });
+
+    async function updateSchedule(dailyEnabled, scheduleTime) {
+      const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/schedule`, 'POST', { dailyEnabled, scheduleTime });
+      renderUser(data.user);
+    }
+
+    document.getElementById('dailyToggle').addEventListener('click', async () => {
+      const isCurrentlyOn = document.getElementById('dailyToggle').classList.contains('bg-[#d92027]');
+      const t = document.getElementById('scheduleTimeInput').value || '03:00';
+      await updateSchedule(!isCurrentlyOn, t);
+    });
+
+    document.getElementById('scheduleTimeInput').addEventListener('change', async (e) => {
+      const isCurrentlyOn = document.getElementById('dailyToggle').classList.contains('bg-[#d92027]');
+      await updateSchedule(isCurrentlyOn, e.target.value);
+    });
+
+    loadUser();
+  </script>
+</body>
+</html>
