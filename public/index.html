@@ -60,7 +60,7 @@
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Mã nhân viên</span>
             <div class="relative">
               <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="loginUsername" type="text" required autocomplete="username" placeholder="Ví dụ: taitc4"
+              <input id="loginUsername" type="text" required autocomplete="username" placeholder="Mã nhân viên"
                 class="w-full pl-10 pr-4 py-3 text-sm font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#ee0033] transition-all" />
             </div>
           </label>
@@ -92,7 +92,7 @@
         </button>
 
         <p class="text-[11px] text-center text-slate-400 leading-relaxed pt-1">
-          Hệ thống kết nối trực tiếp tới <code>nguoidonghanh.viettel.vn</code>. Mỗi người dùng phiên riêng biệt trên thiết bị của mình.
+          Hệ thống kết nối trực tiếp tới <code>nguoidonghanh.viettel.vn</code>.
         </p>
       </form>
     </div>
@@ -461,6 +461,15 @@
       }
     });
 
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('appToast');
+      document.getElementById('appToastIcon').textContent = icon;
+      document.getElementById('appToastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
     document.getElementById('autoReadBtn').addEventListener('click', async () => {
       const btn = document.getElementById('autoReadBtn');
       const label = document.getElementById('autoReadLabel');
@@ -469,9 +478,24 @@
       try {
         const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/auto-read`, 'POST');
         renderUser(data.user);
-        document.getElementById('bannerText').textContent = `Đã đọc xong ${data.result.readNow} bài!`;
+        const readNow = data.result.readNow || 0;
+        const quizLen = (data.result.quizArticles || []).length;
+        if (readNow === 0) {
+          const msg = 'Hiện tại bạn không có bài Tin phải đọc nào!';
+          document.getElementById('bannerText').textContent = msg;
+          showToast(msg, '🎉');
+        } else if (quizLen > 0) {
+          const msg = `Đã đọc xong ${readNow} bài (có ${quizLen} bài chứa câu hỏi cần bạn tự trả lời).`;
+          document.getElementById('bannerText').textContent = msg;
+          showToast(msg, '📝');
+        } else {
+          const msg = `Đã đọc tự động xong ${readNow} bài Tin phải đọc!`;
+          document.getElementById('bannerText').textContent = msg;
+          showToast(msg, '✅');
+        }
       } catch (e) {
         document.getElementById('bannerText').textContent = e.message;
+        showToast(e.message, '⚠️');
       } finally {
         btn.disabled = false;
         label.textContent = 'Đọc tự động & tóm tắt Tin phải đọc';
@@ -525,5 +549,10 @@
 
     initApp();
   </script>
+  <!-- NOTIFICATION TOAST -->
+  <div id="appToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[90%] bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5">
+    <span id="appToastIcon">✅</span>
+    <span id="appToastMsg" class="flex-1"></span>
+  </div>
 </body>
 </html>
