@@ -169,7 +169,15 @@ function parseUnreadArticles(html) {
   const isLoginPage = $('#user_password').length > 0;
 
   // Thử lấy tên hiển thị người dùng trên thanh menu nếu có
-  const profileName = $('.dropdown-toggle, .user-name, a[href*="tai-khoan"]').first().text().replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
+  let profileName = '';
+  const reqMenuLink = $('a[href*="tin-chua-doc"]').filter((_, el) => $(el).text().toLowerCase().includes('tin phải đọc')).first();
+  if (reqMenuLink.length) {
+    const parentUl = reqMenuLink.closest('ul');
+    const toggle = parentUl.length ? parentUl.prevAll('a, button, .dropdown-toggle').first() : reqMenuLink.closest('.dropdown, li').find('> a, > button').first();
+    if (toggle.length) {
+      profileName = toggle.clone().find('span.badge, .badge, .label, i').remove().end().text().replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
+    }
+  }
 
   const seen = new Set();
   const articles = [];
@@ -255,7 +263,7 @@ async function fetchUnreadForUser(user) {
     throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
   }
 
-  if (parsed.profileName && parsed.profileName.length >= 3 && user.fullName === user.username) {
+  if (parsed.profileName && parsed.profileName.length >= 3 && (user.fullName === user.username || user.fullName === 'Văn hóa doanh nghiệp')) {
     user.fullName = parsed.profileName;
   }
 
