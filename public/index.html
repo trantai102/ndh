@@ -14,7 +14,7 @@
       color: #0f172a;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(226, 232, 240, 0.9);
       border-radius: 22px;
@@ -27,20 +27,41 @@
       background: linear-gradient(135deg, #d6002d 0%, #b00020 100%);
     }
     .fade-in {
-      animation: fadeIn 0.25s ease-out;
+      animation: fadeIn 0.22s ease-out;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 9999px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .bar-loading {
+      width: 100% !important;
+      background: linear-gradient(90deg, #ee0033 0%, #ff6b81 50%, #ee0033 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.1s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-12">
 
-  <!-- SCREEN 1: LOGIN VIEW (Default for everyone opening the link) -->
+  <!-- SCREEN 1: LOGIN VIEW -->
   <section id="loginView" class="min-h-screen flex items-center justify-center px-4 py-8 fade-in">
     <div class="w-full max-w-md space-y-5">
-      <!-- Brand Hero -->
       <div class="text-center space-y-2.5">
         <div class="w-14 h-14 mx-auto rounded-2xl viettel-grad text-white flex items-center justify-center shadow-lg shadow-red-500/25">
           <i data-lucide="zap" class="w-7 h-7"></i>
@@ -49,11 +70,10 @@
           Trợ lý Đọc Tin <span class="text-[#ee0033]">NĐH</span>
         </h1>
         <p class="text-sm text-slate-500">
-          Đăng nhập bằng tài khoản <strong>Người Đồng Hành</strong> của riêng bạn để tự động đọc &amp; tóm tắt Tin phải đọc.
+          Đăng nhập bằng tài khoản <strong>Người Đồng Hành</strong> để tự động đọc nhanh các bài Tin phải đọc.
         </p>
       </div>
 
-      <!-- Login Card -->
       <form id="loginForm" class="glass-card p-6 space-y-4">
         <div class="space-y-3">
           <label class="block space-y-1.5">
@@ -86,7 +106,7 @@
         <div id="loginError" class="hidden text-xs font-semibold text-[#ee0033] bg-red-50 border border-red-200 rounded-xl p-3"></div>
 
         <button id="submitLoginBtn" type="submit"
-          class="w-full py-3.5 rounded-xl text-sm font-bold text-white viettel-grad shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2">
+          class="w-full py-3.5 rounded-xl text-sm font-bold text-white viettel-grad shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
           <span>Đăng nhập &amp; Đồng bộ ngay</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
@@ -98,10 +118,9 @@
     </div>
   </section>
 
-  <!-- SCREEN 2: DASHBOARD VIEW (Only shown after logging in) -->
+  <!-- SCREEN 2: DASHBOARD VIEW -->
   <section id="dashboardView" class="hidden fade-in">
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
       <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl viettel-grad text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -114,13 +133,13 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="syncBtn" type="button" title="Đồng bộ lại"
-            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center gap-1 transition-colors">
+          <button id="syncBtn" type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center gap-1 transition-colors active:scale-95">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Đồng bộ</span>
+            <span>Đồng bộ</span>
           </button>
           <button id="logoutBtn" type="button"
-            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 text-[#ee0033] inline-flex items-center gap-1 transition-colors">
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 text-[#ee0033] inline-flex items-center gap-1 transition-colors active:scale-95">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span>Đăng xuất</span>
           </button>
@@ -129,39 +148,19 @@
     </header>
 
     <main class="max-w-lg mx-auto px-4 pt-5 space-y-4">
-      <!-- Profile Card -->
+      <!-- Compact Profile Card (Only Name + Username + Email) -->
       <div class="glass-card p-5">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div id="avatarCircle" class="w-12 h-12 rounded-2xl viettel-grad text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-sm">
-              V
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="avatarCircle" class="w-12 h-12 rounded-2xl viettel-grad text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-sm">
+            V
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="uFullName" class="text-lg font-extrabold text-slate-900 truncate">-</h2>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
+              <span class="font-bold text-slate-700" id="uUsername">-</span>
+              <span>·</span>
+              <span id="uEmail" class="truncate">-</span>
             </div>
-            <div class="min-w-0">
-              <h2 id="uUsername" class="text-lg font-extrabold text-slate-900 truncate">-</h2>
-              <p id="uSubtitle" class="text-xs text-slate-500 truncate">-</p>
-            </div>
-          </div>
-          <button id="openEditProfileBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
-            Sửa
-          </button>
-        </div>
-
-        <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs bg-slate-50/90 border border-slate-100 rounded-2xl p-3.5">
-          <div>
-            <span class="text-slate-400 block">Đơn vị</span>
-            <span id="uUnit" class="font-semibold text-slate-800 line-clamp-1">-</span>
-          </div>
-          <div>
-            <span class="text-slate-400 block">Bộ phận</span>
-            <span id="uDept" class="font-semibold text-slate-800 line-clamp-1">-</span>
-          </div>
-          <div>
-            <span class="text-slate-400 block">Chức danh</span>
-            <span id="uRole" class="font-semibold text-slate-800 line-clamp-1">-</span>
-          </div>
-          <div>
-            <span class="text-slate-400 block">Email</span>
-            <span id="uEmail" class="font-semibold text-slate-800 truncate block">-</span>
           </div>
         </div>
       </div>
@@ -195,18 +194,16 @@
         </div>
 
         <button id="autoReadBtn" type="button"
-          class="w-full viettel-grad text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-red-500/20 transition-all flex items-center justify-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span id="autoReadLabel">Đọc tự động &amp; tóm tắt Tin phải đọc</span>
+          class="w-full viettel-grad text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-red-500/20 transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-80 disabled:cursor-wait">
+          <span id="autoReadIcon"><i data-lucide="zap" class="w-4 h-4"></i></span>
+          <span id="autoReadLabel">Đọc tự động Tin phải đọc</span>
         </button>
 
         <!-- Daily Schedule -->
         <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4 space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div>
-              <div class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                <span>🤖 Đọc tự động hằng ngày</span>
-              </div>
+              <div class="font-bold text-sm text-slate-900">🤖 Đọc tự động hằng ngày</div>
               <div class="text-xs text-slate-500 mt-0.5">Tự động quét &amp; đọc vào lúc <strong id="scheduleLabel" class="text-slate-700">03:00</strong></div>
             </div>
             <button id="dailyToggle" type="button" role="switch" aria-checked="false"
@@ -230,60 +227,18 @@
         </div>
         <div id="quizList" class="space-y-2 text-xs"></div>
       </div>
-
-      <!-- Summaries Box -->
-      <div id="summarySection" class="glass-card p-5 hidden space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-            <i data-lucide="newspaper" class="w-4 h-4 text-[#ee0033]"></i>
-            Tóm tắt các bài đã đọc
-          </h3>
-        </div>
-        <div id="summaryList" class="space-y-2.5 text-xs"></div>
-      </div>
     </main>
   </section>
 
-  <!-- EDIT PROFILE MODAL -->
-  <div id="editProfileModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <form id="editProfileForm" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">Cập nhật thông tin hiển thị</h3>
-        <button id="closeEditProfileBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <div class="space-y-2.5 text-xs">
-        <label class="block space-y-1">
-          <span class="font-semibold text-slate-600">Họ và tên</span>
-          <input id="editFullName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-        </label>
-        <label class="block space-y-1">
-          <span class="font-semibold text-slate-600">Tỉnh / Khu vực</span>
-          <input id="editProvince" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-        </label>
-        <label class="block space-y-1">
-          <span class="font-semibold text-slate-600">Đơn vị</span>
-          <input id="editUnit" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-        </label>
-        <label class="block space-y-1">
-          <span class="font-semibold text-slate-600">Bộ phận</span>
-          <input id="editDept" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-        </label>
-        <label class="block space-y-1">
-          <span class="font-semibold text-slate-600">Chức danh</span>
-          <input id="editRole" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-        </label>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="cancelEditProfileBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Huỷ</button>
-        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white viettel-grad">Lưu</button>
-      </div>
-    </form>
+  <!-- NOTIFICATION TOAST -->
+  <div id="appToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3.5 rounded-2xl shadow-2xl flex items-center gap-2.5">
+    <span id="appToastIcon">✅</span>
+    <span id="appToastMsg" class="flex-1 leading-snug"></span>
   </div>
 
   <script>
     const STORAGE_USER_KEY = 'ndh_logged_in_user_v3';
     let currentUsername = localStorage.getItem(STORAGE_USER_KEY) || '';
-    let currentUserData = null;
 
     async function api(url, method = 'GET', body = null) {
       const opts = { method, headers: { 'Content-Type': 'application/json' } };
@@ -292,6 +247,15 @@
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Có lỗi xảy ra');
       return data;
+    }
+
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('appToast');
+      document.getElementById('appToastIcon').textContent = icon;
+      document.getElementById('appToastMsg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 4200);
     }
 
     function showLoginScreen() {
@@ -309,13 +273,10 @@
     }
 
     function renderUser(u) {
-      currentUserData = u;
-      document.getElementById('avatarCircle').textContent = (u.username || 'V')[0].toUpperCase();
+      const displayName = u.fullName && u.fullName !== u.username ? u.fullName : u.username;
+      document.getElementById('avatarCircle').textContent = (displayName || 'V')[0].toUpperCase();
+      document.getElementById('uFullName').textContent = displayName;
       document.getElementById('uUsername').textContent = u.username;
-      document.getElementById('uSubtitle').textContent = `${u.fullName} · ${u.province}`;
-      document.getElementById('uUnit').textContent = u.unit;
-      document.getElementById('uDept').textContent = u.dept;
-      document.getElementById('uRole').textContent = u.role;
       document.getElementById('uEmail').textContent = u.email;
       document.getElementById('headerUserEmail').textContent = u.email;
 
@@ -326,6 +287,7 @@
       const bannerText = document.getElementById('bannerText');
       const bannerBadge = document.getElementById('bannerBadge');
       const fill = document.getElementById('progressFill');
+      fill.classList.remove('bar-loading');
 
       if (u.unreadCount === 0) {
         bannerText.textContent = 'Tuyệt vời! Bạn đã đọc hết Tin phải đọc.';
@@ -370,20 +332,6 @@
         quizSec.classList.add('hidden');
       }
 
-      const sumSec = document.getElementById('summarySection');
-      const sumList = document.getElementById('summaryList');
-      if (u.summaries && u.summaries.length > 0) {
-        sumSec.classList.remove('hidden');
-        sumList.innerHTML = u.summaries.slice(0, 10).map(s =>
-          `<div class="rounded-2xl bg-slate-50 border border-slate-100 p-3.5 space-y-1">
-            <a href="${s.url}" target="_blank" class="font-bold text-slate-900 hover:text-[#ee0033] block leading-snug">${s.title}</a>
-            <p class="text-slate-600 leading-relaxed">${s.summary}</p>
-          </div>`
-        ).join('');
-      } else {
-        sumSec.classList.add('hidden');
-      }
-
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -402,7 +350,6 @@
         }
         renderUser(data.user);
         showDashboardScreen();
-        // Tự đồng bộ nhẹ số tin chưa đọc mới nhất
         try {
           const synced = await api(`/api/user/${encodeURIComponent(currentUsername)}/sync`, 'POST');
           renderUser(synced.user);
@@ -423,7 +370,7 @@
       const errBox = document.getElementById('loginError');
       errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = '<span>⏳ Đang đăng nhập &amp; đồng bộ...</span>';
+      btn.innerHTML = '<span class="spinner"></span><span>Đang đăng nhập &amp; đồng bộ...</span>';
 
       const username = document.getElementById('loginUsername').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
@@ -448,44 +395,57 @@
     document.getElementById('logoutBtn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_USER_KEY);
       currentUsername = '';
-      currentUserData = null;
       showLoginScreen();
     });
 
     document.getElementById('syncBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true;
+      document.getElementById('bannerText').textContent = 'Đang đồng bộ danh sách Tin phải đọc...';
+      document.getElementById('progressFill').classList.add('bar-loading');
       try {
         const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/sync`, 'POST');
         renderUser(data.user);
+        showToast(
+          data.user.unreadCount === 0
+            ? 'Đã đồng bộ: Hiện không có bài Tin phải đọc nào!'
+            : `Đã đồng bộ: Có ${data.user.unreadCount} bài Tin phải đọc.`,
+          '🔄'
+        );
       } catch (e) {
+        document.getElementById('progressFill').classList.remove('bar-loading');
         document.getElementById('bannerText').textContent = e.message;
+        showToast(e.message, '⚠️');
+      } finally {
+        btn.disabled = false;
       }
     });
 
-    function showToast(msg, icon = '✅') {
-      const box = document.getElementById('appToast');
-      document.getElementById('appToastIcon').textContent = icon;
-      document.getElementById('appToastMsg').textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add('hidden'), 4000);
-    }
-
     document.getElementById('autoReadBtn').addEventListener('click', async () => {
       const btn = document.getElementById('autoReadBtn');
+      const icon = document.getElementById('autoReadIcon');
       const label = document.getElementById('autoReadLabel');
+      const fill = document.getElementById('progressFill');
+
       btn.disabled = true;
-      label.textContent = 'Đang tự động đọc & tóm tắt...';
+      icon.innerHTML = '<span class="spinner"></span>';
+      label.textContent = 'Đang kết nối & đọc bài...';
+      document.getElementById('bannerText').textContent = 'Đang tự động mở và đánh dấu đã đọc...';
+      document.getElementById('bannerBadge').textContent = 'Đang chạy';
+      fill.classList.add('bar-loading');
+
       try {
         const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/auto-read`, 'POST');
         renderUser(data.user);
         const readNow = data.result.readNow || 0;
         const quizLen = (data.result.quizArticles || []).length;
+
         if (readNow === 0) {
           const msg = 'Hiện tại bạn không có bài Tin phải đọc nào!';
           document.getElementById('bannerText').textContent = msg;
           showToast(msg, '🎉');
         } else if (quizLen > 0) {
-          const msg = `Đã đọc xong ${readNow} bài (có ${quizLen} bài chứa câu hỏi cần bạn tự trả lời).`;
+          const msg = `Đã đọc xong ${readNow} bài (có ${quizLen} bài chứa câu hỏi cần tự trả lời).`;
           document.getElementById('bannerText').textContent = msg;
           showToast(msg, '📝');
         } else {
@@ -494,17 +454,26 @@
           showToast(msg, '✅');
         }
       } catch (e) {
+        fill.classList.remove('bar-loading');
         document.getElementById('bannerText').textContent = e.message;
         showToast(e.message, '⚠️');
       } finally {
         btn.disabled = false;
-        label.textContent = 'Đọc tự động & tóm tắt Tin phải đọc';
+        icon.innerHTML = '<i data-lucide="zap" class="w-4 h-4"></i>';
+        label.textContent = 'Đọc tự động Tin phải đọc';
+        if (window.lucide) window.lucide.createIcons();
       }
     });
 
     async function updateSchedule(dailyEnabled, scheduleTime) {
       const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/schedule`, 'POST', { dailyEnabled, scheduleTime });
       renderUser(data.user);
+      showToast(
+        data.user.dailyEnabled
+          ? `Đã bật tự động đọc hằng ngày lúc ${data.user.scheduleTime}.`
+          : 'Đã tắt lịch đọc tự động hằng ngày.',
+        '🤖'
+      );
     }
 
     document.getElementById('dailyToggle').addEventListener('click', async () => {
@@ -518,41 +487,7 @@
       await updateSchedule(isCurrentlyOn, e.target.value);
     });
 
-    // Edit Profile Modal
-    document.getElementById('openEditProfileBtn').addEventListener('click', () => {
-      if (!currentUserData) return;
-      document.getElementById('editFullName').value = currentUserData.fullName || '';
-      document.getElementById('editProvince').value = currentUserData.province || '';
-      document.getElementById('editUnit').value = currentUserData.unit || '';
-      document.getElementById('editDept').value = currentUserData.dept || '';
-      document.getElementById('editRole').value = currentUserData.role || '';
-      document.getElementById('editProfileModal').classList.remove('hidden');
-    });
-
-    const closeProfileModal = () => document.getElementById('editProfileModal').classList.add('hidden');
-    document.getElementById('closeEditProfileBtn').addEventListener('click', closeProfileModal);
-    document.getElementById('cancelEditProfileBtn').addEventListener('click', closeProfileModal);
-
-    document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const body = {
-        fullName: document.getElementById('editFullName').value,
-        province: document.getElementById('editProvince').value,
-        unit: document.getElementById('editUnit').value,
-        dept: document.getElementById('editDept').value,
-        role: document.getElementById('editRole').value
-      };
-      const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/profile`, 'POST', body);
-      renderUser(data.user);
-      closeProfileModal();
-    });
-
     initApp();
   </script>
-  <!-- NOTIFICATION TOAST -->
-  <div id="appToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[90%] bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5">
-    <span id="appToastIcon">✅</span>
-    <span id="appToastMsg" class="flex-1"></span>
-  </div>
 </body>
 </html>
