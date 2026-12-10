@@ -32,9 +32,9 @@ function getOrCreateUser(store, username) {
       username: key,
       fullName: key,
       province: 'Viettel',
-      unit: 'Tổng Công ty Công trình Viettel',
-      dept: 'Đơn vị kỹ thuật',
-      role: 'Cán bộ nhân viên',
+      unit: 'Chưa cập nhật',
+      dept: 'Chưa cập nhật',
+      role: 'Chưa cập nhật',
       email: `${key}@viettel.com.vn`,
       cookie: '',
       passwordSaved: '',
@@ -162,6 +162,92 @@ async function loginWithCredentials(username, password) {
     afterUrl: afterPostUrl,
     afterHtml
   };
+}
+
+
+// Tra cứu Chức danh & Đơn vị tự động qua Trợ lý AI (via.congtrinhviettel.com.vn)
+async function lookupProfileFromViaAI(queryText) {
+  const APP_CODE = 'b6BOFi0lHnxsFRQj';
+  const VIA_BASE = 'https://via.congtrinhviettel.com.vn/api';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
+
+  try {
+    const passRes = await fetch(`${VIA_BASE}/passport?appCode=${APP_CODE}`, {
+      method: 'GET',
+      headers: {
+        'X-App-Code': APP_CODE,
+        'Referer': `${BASE_URL}/`
+      },
+      signal: controller.signal
+    });
+    if (!passRes.ok) return null;
+    const passData = await passRes.json();
+    const token = passData.access_token;
+    if (!token) return null;
+
+    const chatRes = await fetch(`${VIA_BASE}/chat-messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        'X-App-Code': APP_CODE,
+        'Referer': `${BASE_URL}/`
+      },
+      body: JSON.stringify({
+        inputs: {},
+        query: queryText,
+        response_mode: 'streaming',
+        conversation_id: '',
+        files: []
+      }),
+      signal: controller.signal
+    });
+    if (!chatRes.ok) return null;
+
+    const rawText = await chatRes.text();
+    let fullAnswer = '';
+    for (const line of rawText.split('\n')) {
+      if (!line.startsWith('data:')) continue;
+      const jsonStr = line.slice(5).trim();
+      if (!jsonStr) continue;
+      try {
+        const evt = JSON.parse(jsonStr);
+        if (typeof evt.answer === 'string') {
+          fullAnswer += evt.answer;
+        }
+      } catch (e) {}
+    }
+
+    if (!fullAnswer) return null;
+    const clean = fullAnswer.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+
+    const result = {};
+    const nameMatch = clean.match(/([A-ZÀ-Ỹ][^()\n]{2,50})\s*\(mã nhân viên/i);
+    if (nameMatch) result.fullName = nameMatch[1].replace(/^[^a-zA-ZÀ-ỹ]+/, '').trim();
+
+    const roleMatch = clean.match(/chức danh\s+([^.\n]+)/i);
+    if (roleMatch) result.role = roleMatch[1].trim();
+
+    const unitMatch = clean.match(/Đơn vị:\s*([^.\n]+)/i);
+    if (unitMatch) {
+      const parts = unitMatch[1].split(';').map((s) => s.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        result.unit = parts[parts.length - 1];
+        result.dept = parts[0];
+      } else if (parts.length === 1) {
+        result.unit = parts[0];
+      }
+      const provMatch = result.unit && result.unit.match(/Viettel\s+([A-ZÀ-Ỹ][^;,.]+)/i);
+      if (provMatch) result.province = provMatch[1].trim();
+    }
+
+    return Object.keys(result).length > 0 ? result : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function parseUnreadArticles(html) {
@@ -358,6 +444,16 @@ app.post('/api/login', async (req, res) => {
       user.passwordSaved = password;
     }
     const articles = await fetchUnreadForUser(user);
+    if (!user.unit || user.unit === 'Chưa cập nhật' || user.unit === 'Tổng Công ty Công trình Viettel') {
+      const aiProfile = await lookupProfileFromViaAI(user.username);
+      if (aiProfile) {
+        if (aiProfile.fullName) user.fullName = aiProfile.fullName;
+        if (aiProfile.role) user.role = aiProfile.role;
+        if (aiProfile.unit) user.unit = aiProfile.unit;
+        if (aiProfile.dept) user.dept = aiProfile.dept;
+        if (aiProfile.province) user.province = aiProfile.province;
+      }
+    }
     saveStore(store);
     res.json({ ok: true, user: sanitizeUser(user), articles });
   } catch (err) {
@@ -395,6 +491,16 @@ app.post('/api/user/:username/cookie', async (req, res) => {
   user.cookie = cookie;
   try {
     const articles = await fetchUnreadForUser(user);
+    if (!user.unit || user.unit === 'Chưa cập nhật' || user.unit === 'Tổng Công ty Công trình Viettel') {
+      const aiProfile = await lookupProfileFromViaAI(user.username);
+      if (aiProfile) {
+        if (aiProfile.fullName) user.fullName = aiProfile.fullName;
+        if (aiProfile.role) user.role = aiProfile.role;
+        if (aiProfile.unit) user.unit = aiProfile.unit;
+        if (aiProfile.dept) user.dept = aiProfile.dept;
+        if (aiProfile.province) user.province = aiProfile.province;
+      }
+    }
     saveStore(store);
     res.json({ ok: true, user: sanitizeUser(user), articles });
   } catch (err) {
@@ -408,6 +514,16 @@ app.post('/api/user/:username/sync', async (req, res) => {
   const user = getOrCreateUser(store, req.params.username);
   try {
     const articles = await fetchUnreadForUser(user);
+    if (!user.unit || user.unit === 'Chưa cập nhật' || user.unit === 'Tổng Công ty Công trình Viettel') {
+      const aiProfile = await lookupProfileFromViaAI(user.username);
+      if (aiProfile) {
+        if (aiProfile.fullName) user.fullName = aiProfile.fullName;
+        if (aiProfile.role) user.role = aiProfile.role;
+        if (aiProfile.unit) user.unit = aiProfile.unit;
+        if (aiProfile.dept) user.dept = aiProfile.dept;
+        if (aiProfile.province) user.province = aiProfile.province;
+      }
+    }
     saveStore(store);
     res.json({ ok: true, user: sanitizeUser(user), articles });
   } catch (err) {
