@@ -3,174 +3,287 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trợ lý Đọc Tin Tự Động · Người Đồng Hành Viettel</title>
+  <title>NĐH Auto · Trợ lý Đọc Tin Viettel</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f6f1ea;
-      background-image: radial-gradient(rgba(180, 155, 130, 0.14) 1px, transparent 0);
-      background-size: 22px 22px;
-      color: #1f2937;
+      background: linear-gradient(160deg, #fff5f5 0%, #f8fafc 45%, #f1f5f9 100%);
+      color: #0f172a;
     }
-    .card {
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 4px 20px rgba(31, 41, 55, 0.06);
-      border: 1px solid #eadfd4;
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
     }
-    .info-box {
-      background: #faf9f7;
-      border: 1px solid #ede7df;
-      border-radius: 12px;
+    .viettel-grad {
+      background: linear-gradient(135deg, #ee0033 0%, #c80025 100%);
     }
-    .viettel-red { background-color: #d92027; }
-    .viettel-red:hover { background-color: #bc181f; }
+    .viettel-grad:hover {
+      background: linear-gradient(135deg, #d6002d 0%, #b00020 100%);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
-<body class="min-h-screen pb-10">
-  <main class="max-w-md mx-auto px-3.5 pt-4 space-y-4">
-    <!-- Top Account Bar -->
-    <div class="flex items-center justify-between gap-2 bg-white/85 backdrop-blur px-3.5 py-2.5 rounded-xl border border-[#eadfd4] text-xs">
-      <div class="flex items-center gap-1.5 font-bold text-gray-800 truncate">
-        <span class="text-[#d92027]">●</span>
-        <span id="topAccountLabel">Chưa đăng nhập</span>
-      </div>
-      <button id="openLoginModalBtn" type="button" class="px-3 py-1.5 rounded-lg font-bold text-white viettel-red shrink-0">
-        Đăng nhập
-      </button>
-    </div>
+<body class="min-h-screen pb-12">
 
-    <!-- Profile Card -->
-    <section class="card p-5">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h1 id="uUsername" class="text-2xl font-extrabold text-gray-900">taitc4</h1>
-          <p id="uSubtitle" class="text-sm text-gray-500 mt-0.5">Nhân viên Viettel</p>
+  <!-- SCREEN 1: LOGIN VIEW (Default for everyone opening the link) -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center px-4 py-8 fade-in">
+    <div class="w-full max-w-md space-y-5">
+      <!-- Brand Hero -->
+      <div class="text-center space-y-2.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl viettel-grad text-white flex items-center justify-center shadow-lg shadow-red-500/25">
+          <i data-lucide="zap" class="w-7 h-7"></i>
         </div>
-        <button id="syncBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">
-          ↻ Đồng bộ
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">
+          Trợ lý Đọc Tin <span class="text-[#ee0033]">NĐH</span>
+        </h1>
+        <p class="text-sm text-slate-500">
+          Đăng nhập bằng tài khoản <strong>Người Đồng Hành</strong> của riêng bạn để tự động đọc &amp; tóm tắt Tin phải đọc.
+        </p>
+      </div>
+
+      <!-- Login Card -->
+      <form id="loginForm" class="glass-card p-6 space-y-4">
+        <div class="space-y-3">
+          <label class="block space-y-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Mã nhân viên</span>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginUsername" type="text" required autocomplete="username" placeholder="Ví dụ: taitc4"
+                class="w-full pl-10 pr-4 py-3 text-sm font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#ee0033] transition-all" />
+            </div>
+          </label>
+
+          <label class="block space-y-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Mật khẩu Thông tin nhân sự</span>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu của bạn"
+                class="w-full pl-10 pr-10 py-3 text-sm font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-[#ee0033] transition-all" />
+              <button id="togglePassBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </label>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-xs text-slate-600 cursor-pointer select-none pt-1">
+          <input id="rememberForAuto" type="checkbox" checked class="w-4 h-4 accent-[#ee0033] rounded" />
+          <span>Lưu phiên để chạy tự động hằng ngày (03:00 sáng)</span>
+        </label>
+
+        <div id="loginError" class="hidden text-xs font-semibold text-[#ee0033] bg-red-50 border border-red-200 rounded-xl p-3"></div>
+
+        <button id="submitLoginBtn" type="submit"
+          class="w-full py-3.5 rounded-xl text-sm font-bold text-white viettel-grad shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2">
+          <span>Đăng nhập &amp; Đồng bộ ngay</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
-      </div>
 
-      <div class="info-box mt-4 p-3.5 space-y-2 text-xs sm:text-sm">
-        <div class="grid grid-cols-[90px_1fr] gap-2">
-          <span class="text-gray-500">Đơn vị</span>
-          <span id="uUnit" class="font-medium text-gray-800">-</span>
-        </div>
-        <div class="grid grid-cols-[90px_1fr] gap-2">
-          <span class="text-gray-500">Bộ phận</span>
-          <span id="uDept" class="font-medium text-gray-800">-</span>
-        </div>
-        <div class="grid grid-cols-[90px_1fr] gap-2">
-          <span class="text-gray-500">Chức danh</span>
-          <span id="uRole" class="font-medium text-gray-800">-</span>
-        </div>
-        <div class="grid grid-cols-[90px_1fr] gap-2">
-          <span class="text-gray-500">Email</span>
-          <span id="uEmail" class="font-medium text-gray-800 truncate">-</span>
-        </div>
-      </div>
-    </section>
+        <p class="text-[11px] text-center text-slate-400 leading-relaxed pt-1">
+          Hệ thống kết nối trực tiếp tới <code>nguoidonghanh.viettel.vn</code>. Mỗi người dùng phiên riêng biệt trên thiết bị của mình.
+        </p>
+      </form>
+    </div>
+  </section>
 
-    <!-- Action Card -->
-    <section class="card p-5 space-y-4">
-      <div id="statusBanner" class="rounded-xl border border-red-200 bg-red-50/70 p-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <p id="bannerText" class="text-xs sm:text-sm font-bold text-gray-900">Đăng nhập bằng tài khoản Viettel để bắt đầu</p>
-          <button id="openLoginFromBanner" type="button" class="text-xs font-bold text-[#d92027] shrink-0">Đăng nhập →</button>
-        </div>
-        <div class="w-full h-1.5 bg-red-100 rounded-full overflow-hidden mt-2.5">
-          <div id="progressFill" class="h-full bg-[#d92027] transition-all duration-300" style="width: 0%;"></div>
-        </div>
-      </div>
-
-      <!-- 3 Stats -->
-      <div class="grid grid-cols-3 divide-x divide-gray-200 text-center py-1">
-        <div>
-          <div id="statRead" class="text-3xl font-extrabold text-gray-900">0</div>
-          <div class="text-xs text-gray-500 mt-1">Bài đã đọc</div>
-        </div>
-        <div>
-          <div id="statRuns" class="text-3xl font-extrabold text-gray-900">0</div>
-          <div class="text-xs text-gray-500 mt-1">Số lượt đọc</div>
-        </div>
-        <div>
-          <div id="statUnread" class="text-3xl font-extrabold text-[#d92027]">0</div>
-          <div class="text-xs text-gray-500 mt-1">Bài chưa đọc</div>
-        </div>
-      </div>
-
-      <button id="autoReadBtn" type="button" class="w-full viettel-red text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition-all">
-        📖 Đọc tự động &amp; tóm tắt bài →
-      </button>
-
-      <p class="text-xs text-gray-600 leading-relaxed">
-        🤖 <strong>Trợ lý đọc tin:</strong> tự động vào <code>/tin-chua-doc</code> đọc hết Tin phải đọc, lọc riêng bài có câu hỏi bắt buộc trả lời và tóm tắt ý chính.
-      </p>
-
-      <!-- Daily Auto Read Toggle -->
-      <div class="info-box p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <div class="font-bold text-sm text-gray-900">🤖 Đọc tự động hằng ngày</div>
-            <div class="text-xs text-gray-500">Hệ thống tự đọc lúc <span id="scheduleLabel">03:00</span> sáng</div>
+  <!-- SCREEN 2: DASHBOARD VIEW (Only shown after logging in) -->
+  <section id="dashboardView" class="hidden fade-in">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl viettel-grad text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="zap" class="w-4 h-4"></i>
           </div>
-          <button id="dailyToggle" type="button" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-gray-300 p-1 transition-colors">
-            <span id="dailyThumb" class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform translate-x-0"></span>
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-slate-900 truncate">NĐH Auto Reader</div>
+            <div id="headerUserEmail" class="text-[11px] text-slate-500 truncate">nguoidonghanh.viettel.vn</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="syncBtn" type="button" title="Đồng bộ lại"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 inline-flex items-center gap-1 transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Đồng bộ</span>
+          </button>
+          <button id="logoutBtn" type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 text-[#ee0033] inline-flex items-center gap-1 transition-colors">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Đăng xuất</span>
           </button>
         </div>
-        <div class="flex items-center justify-between text-xs pt-2 border-t border-[#e8dfd5]">
-          <span id="scheduleStatus" class="text-gray-500 font-medium">Chưa bật.</span>
-          <input id="scheduleTimeInput" type="time" value="03:00" class="px-2 py-1 rounded border border-gray-300 bg-white text-gray-800 font-semibold" />
+      </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-4">
+      <!-- Profile Card -->
+      <div class="glass-card p-5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="avatarCircle" class="w-12 h-12 rounded-2xl viettel-grad text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-sm">
+              V
+            </div>
+            <div class="min-w-0">
+              <h2 id="uUsername" class="text-lg font-extrabold text-slate-900 truncate">-</h2>
+              <p id="uSubtitle" class="text-xs text-slate-500 truncate">-</p>
+            </div>
+          </div>
+          <button id="openEditProfileBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
+            Sửa
+          </button>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs bg-slate-50/90 border border-slate-100 rounded-2xl p-3.5">
+          <div>
+            <span class="text-slate-400 block">Đơn vị</span>
+            <span id="uUnit" class="font-semibold text-slate-800 line-clamp-1">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Bộ phận</span>
+            <span id="uDept" class="font-semibold text-slate-800 line-clamp-1">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Chức danh</span>
+            <span id="uRole" class="font-semibold text-slate-800 line-clamp-1">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Email</span>
+            <span id="uEmail" class="font-semibold text-slate-800 truncate block">-</span>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- Quiz Articles Box -->
-    <section id="quizSection" class="card p-4 hidden space-y-2 border-amber-300 bg-amber-50/70">
-      <h2 class="text-sm font-extrabold text-amber-900">📝 Bài có câu hỏi (bấm để tự trả lời)</h2>
-      <div id="quizList" class="space-y-1.5 text-xs"></div>
-    </section>
+      <!-- Main Auto-Read Card -->
+      <div class="glass-card p-5 space-y-4">
+        <div id="statusBanner" class="rounded-2xl border border-red-100 bg-gradient-to-r from-red-50 to-orange-50/60 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <p id="bannerText" class="text-xs sm:text-sm font-bold text-slate-900">Đang đồng bộ Tin phải đọc...</p>
+            <span id="bannerBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#ee0033] border border-red-100 shrink-0">Sẵn sàng</span>
+          </div>
+          <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden mt-3">
+            <div id="progressFill" class="h-full viettel-grad rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
 
-    <!-- Summaries Box -->
-    <section id="summarySection" class="card p-4 hidden space-y-3">
-      <h2 class="text-sm font-extrabold text-gray-900">📰 Tóm tắt các bài vừa đọc</h2>
-      <div id="summaryList" class="space-y-2.5 text-xs"></div>
-    </section>
-  </main>
+        <!-- 3 Stats -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="rounded-2xl bg-slate-50 border border-slate-100 py-3 px-2">
+            <div id="statRead" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] font-medium text-slate-500 mt-0.5">Đã đọc</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-100 py-3 px-2">
+            <div id="statRuns" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] font-medium text-slate-500 mt-0.5">Lượt chạy</div>
+          </div>
+          <div class="rounded-2xl bg-red-50/70 border border-red-100 py-3 px-2">
+            <div id="statUnread" class="text-2xl sm:text-3xl font-extrabold text-[#ee0033]">0</div>
+            <div class="text-[11px] font-semibold text-red-600 mt-0.5">Tin phải đọc</div>
+          </div>
+        </div>
 
-  <!-- LOGIN MODAL -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
-    <form id="loginForm" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+        <button id="autoReadBtn" type="button"
+          class="w-full viettel-grad text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-red-500/20 transition-all flex items-center justify-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span id="autoReadLabel">Đọc tự động &amp; tóm tắt Tin phải đọc</span>
+        </button>
+
+        <!-- Daily Schedule -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                <span>🤖 Đọc tự động hằng ngày</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">Tự động quét &amp; đọc vào lúc <strong id="scheduleLabel" class="text-slate-700">03:00</strong></div>
+            </div>
+            <button id="dailyToggle" type="button" role="switch" aria-checked="false"
+              class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-slate-300 p-1 transition-colors">
+              <span id="dailyThumb" class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform translate-x-0"></span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-2.5 border-t border-slate-200/70">
+            <span id="scheduleStatus" class="text-slate-500 font-medium">Chưa bật.</span>
+            <input id="scheduleTimeInput" type="time" value="03:00"
+              class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-800 font-semibold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Articles Box -->
+      <div id="quizSection" class="glass-card p-5 hidden space-y-2.5 border-amber-200 bg-amber-50/80">
+        <div class="flex items-center gap-2 text-amber-900 font-extrabold text-sm">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
+          <span>Bài có câu hỏi (bấm để tự trả lời)</span>
+        </div>
+        <div id="quizList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Summaries Box -->
+      <div id="summarySection" class="glass-card p-5 hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="newspaper" class="w-4 h-4 text-[#ee0033]"></i>
+            Tóm tắt các bài đã đọc
+          </h3>
+        </div>
+        <div id="summaryList" class="space-y-2.5 text-xs"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="editProfileModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <form id="editProfileForm" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-gray-900">Đăng nhập Người Đồng Hành</h3>
-        <button id="closeLoginBtn" type="button" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+        <h3 class="text-base font-extrabold text-slate-900">Cập nhật thông tin hiển thị</h3>
+        <button id="closeEditProfileBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
-      <div class="space-y-2.5 text-sm">
+      <div class="space-y-2.5 text-xs">
         <label class="block space-y-1">
-          <span class="text-xs font-semibold text-gray-600">Mã nhân viên / Tài khoản (ví dụ: taitc4)</span>
-          <input id="loginUsername" type="text" required placeholder="taitc4" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:border-[#d92027]" />
+          <span class="font-semibold text-slate-600">Họ và tên</span>
+          <input id="editFullName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
         </label>
         <label class="block space-y-1">
-          <span class="text-xs font-semibold text-gray-600">Mật khẩu Thông tin nhân sự</span>
-          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:border-[#d92027]" />
+          <span class="font-semibold text-slate-600">Tỉnh / Khu vực</span>
+          <input id="editProvince" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
         </label>
-        <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer pt-1">
-          <input id="rememberForAuto" type="checkbox" checked class="rounded" />
-          <span>Lưu phiên để hệ thống tự động đọc hằng ngày (03:00 sáng)</span>
+        <label class="block space-y-1">
+          <span class="font-semibold text-slate-600">Đơn vị</span>
+          <input id="editUnit" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </label>
+        <label class="block space-y-1">
+          <span class="font-semibold text-slate-600">Bộ phận</span>
+          <input id="editDept" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </label>
+        <label class="block space-y-1">
+          <span class="font-semibold text-slate-600">Chức danh</span>
+          <input id="editRole" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
         </label>
       </div>
-      <div id="loginError" class="hidden text-xs font-semibold text-[#d92027] bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
-      <button id="submitLoginBtn" type="submit" class="w-full py-3 rounded-xl text-sm font-bold viettel-red text-white">
-        Đăng nhập &amp; Đồng bộ Tin phải đọc
-      </button>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelEditProfileBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Huỷ</button>
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white viettel-grad">Lưu</button>
+      </div>
     </form>
   </div>
 
   <script>
-    let currentUsername = localStorage.getItem('ndh_active_user') || 'taitc4';
+    const STORAGE_USER_KEY = 'ndh_logged_in_user_v3';
+    let currentUsername = localStorage.getItem(STORAGE_USER_KEY) || '';
+    let currentUserData = null;
 
     async function api(url, method = 'GET', body = null) {
       const opts = { method, headers: { 'Content-Type': 'application/json' } };
@@ -181,30 +294,47 @@
       return data;
     }
 
+    function showLoginScreen() {
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function showDashboardScreen() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     function renderUser(u) {
+      currentUserData = u;
+      document.getElementById('avatarCircle').textContent = (u.username || 'V')[0].toUpperCase();
       document.getElementById('uUsername').textContent = u.username;
       document.getElementById('uSubtitle').textContent = `${u.fullName} · ${u.province}`;
       document.getElementById('uUnit').textContent = u.unit;
       document.getElementById('uDept').textContent = u.dept;
       document.getElementById('uRole').textContent = u.role;
       document.getElementById('uEmail').textContent = u.email;
-      document.getElementById('topAccountLabel').textContent = u.hasCookie ? `Đã kết nối: ${u.username}` : `Chưa đăng nhập (${u.username})`;
+      document.getElementById('headerUserEmail').textContent = u.email;
 
       document.getElementById('statRead').textContent = u.readCount;
       document.getElementById('statRuns').textContent = u.runsCount;
       document.getElementById('statUnread').textContent = u.unreadCount;
 
       const bannerText = document.getElementById('bannerText');
+      const bannerBadge = document.getElementById('bannerBadge');
       const fill = document.getElementById('progressFill');
-      if (!u.hasCookie) {
-        bannerText.textContent = 'Đăng nhập tài khoản Viettel để bắt đầu';
-        fill.style.width = '0%';
-      } else if (u.unreadCount === 0) {
-        bannerText.textContent = 'Đã đọc hết Tin phải đọc hôm nay!';
+
+      if (u.unreadCount === 0) {
+        bannerText.textContent = 'Tuyệt vời! Bạn đã đọc hết Tin phải đọc.';
+        bannerBadge.textContent = '100%';
         fill.style.width = '100%';
       } else {
-        bannerText.textContent = `Còn ${u.unreadCount} bài Tin phải đọc chưa xem`;
-        fill.style.width = '35%';
+        bannerText.textContent = `Hiện có ${u.unreadCount} bài Tin phải đọc chưa xem`;
+        bannerBadge.textContent = `${u.unreadCount} bài`;
+        fill.style.width = '30%';
       }
 
       const toggle = document.getElementById('dailyToggle');
@@ -214,15 +344,19 @@
       document.getElementById('scheduleTimeInput').value = u.scheduleTime || '03:00';
 
       if (u.dailyEnabled) {
-        toggle.classList.replace('bg-gray-300', 'bg-[#d92027]');
-        thumb.classList.replace('translate-x-0', 'translate-x-5');
-        status.textContent = `Đã bật · Tự chạy lúc ${u.scheduleTime}`;
+        toggle.classList.remove('bg-slate-300');
+        toggle.classList.add('bg-[#ee0033]');
+        thumb.classList.remove('translate-x-0');
+        thumb.classList.add('translate-x-5');
+        status.textContent = `Đã bật · Tự động đọc lúc ${u.scheduleTime}`;
         status.className = 'text-emerald-700 font-semibold';
       } else {
-        toggle.classList.replace('bg-[#d92027]', 'bg-gray-300');
-        thumb.classList.replace('translate-x-5', 'translate-x-0');
+        toggle.classList.remove('bg-[#ee0033]');
+        toggle.classList.add('bg-slate-300');
+        thumb.classList.remove('translate-x-5');
+        thumb.classList.add('translate-x-0');
         status.textContent = 'Chưa bật.';
-        status.className = 'text-gray-500 font-medium';
+        status.className = 'text-slate-500 font-medium';
       }
 
       const quizSec = document.getElementById('quizSection');
@@ -230,7 +364,7 @@
       if (u.quizArticles && u.quizArticles.length > 0) {
         quizSec.classList.remove('hidden');
         quizList.innerHTML = u.quizArticles.map(q =>
-          `<a href="${q.url}" target="_blank" class="block p-2 rounded-lg bg-white border border-amber-200 text-amber-900 font-semibold underline">${q.title}</a>`
+          `<a href="${q.url}" target="_blank" class="block p-3 rounded-xl bg-white border border-amber-200 text-amber-950 font-semibold hover:border-amber-400 transition-colors">${q.title} →</a>`
         ).join('');
       } else {
         quizSec.classList.add('hidden');
@@ -241,37 +375,47 @@
       if (u.summaries && u.summaries.length > 0) {
         sumSec.classList.remove('hidden');
         sumList.innerHTML = u.summaries.slice(0, 10).map(s =>
-          `<div class="info-box p-3 space-y-1">
-            <a href="${s.url}" target="_blank" class="font-bold text-gray-900 hover:text-[#d92027] block">${s.title}</a>
-            <p class="text-gray-600">${s.summary}</p>
+          `<div class="rounded-2xl bg-slate-50 border border-slate-100 p-3.5 space-y-1">
+            <a href="${s.url}" target="_blank" class="font-bold text-slate-900 hover:text-[#ee0033] block leading-snug">${s.title}</a>
+            <p class="text-slate-600 leading-relaxed">${s.summary}</p>
           </div>`
         ).join('');
       } else {
         sumSec.classList.add('hidden');
       }
+
+      if (window.lucide) window.lucide.createIcons();
     }
 
-    async function loadUser() {
-      const data = await api(`/api/user/${encodeURIComponent(currentUsername)}`);
-      renderUser(data.user);
-      if (!data.user.hasCookie) {
-        openLoginModal();
+    async function initApp() {
+      if (!currentUsername) {
+        showLoginScreen();
+        return;
+      }
+      try {
+        const data = await api(`/api/user/${encodeURIComponent(currentUsername)}`);
+        if (!data.user.hasCookie && !data.user.hasPassword) {
+          localStorage.removeItem(STORAGE_USER_KEY);
+          currentUsername = '';
+          showLoginScreen();
+          return;
+        }
+        renderUser(data.user);
+        showDashboardScreen();
+        // Tự đồng bộ nhẹ số tin chưa đọc mới nhất
+        try {
+          const synced = await api(`/api/user/${encodeURIComponent(currentUsername)}/sync`, 'POST');
+          renderUser(synced.user);
+        } catch (e) {}
+      } catch (err) {
+        showLoginScreen();
       }
     }
 
-    function openLoginModal() {
-      document.getElementById('loginUsername').value = currentUsername;
-      document.getElementById('loginError').classList.add('hidden');
-      document.getElementById('loginModal').classList.remove('hidden');
-    }
-
-    function closeLoginModal() {
-      document.getElementById('loginModal').classList.add('hidden');
-    }
-
-    document.getElementById('openLoginModalBtn').addEventListener('click', openLoginModal);
-    document.getElementById('openLoginFromBanner').addEventListener('click', openLoginModal);
-    document.getElementById('closeLoginBtn').addEventListener('click', closeLoginModal);
+    document.getElementById('togglePassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -279,7 +423,7 @@
       const errBox = document.getElementById('loginError');
       errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.textContent = '⏳ Đang đăng nhập & đồng bộ...';
+      btn.innerHTML = '<span>⏳ Đang đăng nhập &amp; đồng bộ...</span>';
 
       const username = document.getElementById('loginUsername').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
@@ -288,16 +432,24 @@
       try {
         const data = await api('/api/login', 'POST', { username, password, rememberForAuto });
         currentUsername = data.user.username;
-        localStorage.setItem('ndh_active_user', currentUsername);
+        localStorage.setItem(STORAGE_USER_KEY, currentUsername);
         renderUser(data.user);
-        closeLoginModal();
+        showDashboardScreen();
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Đăng nhập & Đồng bộ Tin phải đọc';
+        btn.innerHTML = '<span>Đăng nhập &amp; Đồng bộ ngay</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        if (window.lucide) window.lucide.createIcons();
       }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_USER_KEY);
+      currentUsername = '';
+      currentUserData = null;
+      showLoginScreen();
     });
 
     document.getElementById('syncBtn').addEventListener('click', async () => {
@@ -311,8 +463,9 @@
 
     document.getElementById('autoReadBtn').addEventListener('click', async () => {
       const btn = document.getElementById('autoReadBtn');
+      const label = document.getElementById('autoReadLabel');
       btn.disabled = true;
-      btn.textContent = '⏳ Đang tự động đọc & tóm tắt...';
+      label.textContent = 'Đang tự động đọc & tóm tắt...';
       try {
         const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/auto-read`, 'POST');
         renderUser(data.user);
@@ -321,7 +474,7 @@
         document.getElementById('bannerText').textContent = e.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = '📖 Đọc tự động & tóm tắt bài →';
+        label.textContent = 'Đọc tự động & tóm tắt Tin phải đọc';
       }
     });
 
@@ -331,17 +484,46 @@
     }
 
     document.getElementById('dailyToggle').addEventListener('click', async () => {
-      const isCurrentlyOn = document.getElementById('dailyToggle').classList.contains('bg-[#d92027]');
+      const isCurrentlyOn = document.getElementById('dailyToggle').classList.contains('bg-[#ee0033]');
       const t = document.getElementById('scheduleTimeInput').value || '03:00';
       await updateSchedule(!isCurrentlyOn, t);
     });
 
     document.getElementById('scheduleTimeInput').addEventListener('change', async (e) => {
-      const isCurrentlyOn = document.getElementById('dailyToggle').classList.contains('bg-[#d92027]');
+      const isCurrentlyOn = document.getElementById('dailyToggle').classList.contains('bg-[#ee0033]');
       await updateSchedule(isCurrentlyOn, e.target.value);
     });
 
-    loadUser();
+    // Edit Profile Modal
+    document.getElementById('openEditProfileBtn').addEventListener('click', () => {
+      if (!currentUserData) return;
+      document.getElementById('editFullName').value = currentUserData.fullName || '';
+      document.getElementById('editProvince').value = currentUserData.province || '';
+      document.getElementById('editUnit').value = currentUserData.unit || '';
+      document.getElementById('editDept').value = currentUserData.dept || '';
+      document.getElementById('editRole').value = currentUserData.role || '';
+      document.getElementById('editProfileModal').classList.remove('hidden');
+    });
+
+    const closeProfileModal = () => document.getElementById('editProfileModal').classList.add('hidden');
+    document.getElementById('closeEditProfileBtn').addEventListener('click', closeProfileModal);
+    document.getElementById('cancelEditProfileBtn').addEventListener('click', closeProfileModal);
+
+    document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        fullName: document.getElementById('editFullName').value,
+        province: document.getElementById('editProvince').value,
+        unit: document.getElementById('editUnit').value,
+        dept: document.getElementById('editDept').value,
+        role: document.getElementById('editRole').value
+      };
+      const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/profile`, 'POST', body);
+      renderUser(data.user);
+      closeProfileModal();
+    });
+
+    initApp();
   </script>
 </body>
 </html>
