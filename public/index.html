@@ -241,12 +241,23 @@
     let currentUsername = localStorage.getItem(STORAGE_USER_KEY) || '';
 
     async function api(url, method = 'GET', body = null) {
-      const opts = { method, headers: { 'Content-Type': 'application/json' } };
-      if (body) opts.body = JSON.stringify(body);
-      const res = await fetch(url, opts);
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || 'Có lỗi xảy ra');
-      return data;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+      try {
+        const opts = { method, headers: { 'Content-Type': 'application/json' }, signal: controller.signal };
+        if (body) opts.body = JSON.stringify(body);
+        const res = await fetch(url, opts);
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Có lỗi xảy ra');
+        return data;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Kết nối quá lâu (25s). Nếu Render vừa ngủ dậy, hãy bấm thử lại một lần nữa.');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function showToast(msg, icon = '✅') {

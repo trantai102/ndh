@@ -94,7 +94,15 @@ async function fetchWithCookies(url, options = {}, jar = {}, maxRedirects = 5) {
       ...buildHeaders(jarToString(jar), options.referer || currentUrl),
       ...(currentOpts.headers || {})
     };
-    const res = await fetch(currentUrl, { ...currentOpts, headers });
+    let res;
+    try {
+      res = await fetch(currentUrl, { ...currentOpts, headers, signal: AbortSignal.timeout(15000) });
+    } catch (err) {
+      if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+        throw new Error('Máy chủ nguoidonghanh.viettel.vn phản hồi quá lâu (quá 15 giây). Vui lòng thử lại.');
+      }
+      throw new Error('Không kết nối được tới nguoidonghanh.viettel.vn: ' + err.message);
+    }
     const setCookies = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
     mergeCookies(jar, setCookies);
 
