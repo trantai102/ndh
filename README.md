@@ -4,8 +4,8 @@
 
 ## Tính năng chính
 
-- **Đăng nhập trực tiếp:** Hỗ trợ đăng nhập bằng **Mã nhân viên** và **Mật khẩu Thông tin nhân sự**, không cần thao tác copy Cookie thủ công.
-- **Đọc tự động siêu tốc:** Tự quét và đánh dấu đã đọc toàn bộ các bài trong mục *Tin phải đọc* chỉ với 1 chạm, kèm thanh tiến trình và thông báo kết quả rõ ràng.
+- **Đăng nhập trực tiếp:** Hỗ trợ đăng nhập bằng **Mã nhân viên** và **Mật khẩu Thông tin nhân sự**.
+- **Đọc tự động siêu tốc:** Tự quét và đánh dấu đã đọc toàn bộ các bài trong mục *Tin phải đọc* chỉ với 1 chạm.
 - **Tách riêng bài có câu hỏi:** Tự động nhận diện các bài chứa câu hỏi/trắc nghiệm bắt buộc trả lời để người dùng bấm vào hoàn thành riêng.
 - **Đọc tự động hằng ngày:** Bật lịch chạy ngầm tự động theo khung giờ tuỳ chọn (mặc định `03:00` sáng).
 
