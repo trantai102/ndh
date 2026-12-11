@@ -242,7 +242,7 @@
 
     async function api(url, method = 'GET', body = null) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 25000);
+      const timer = setTimeout(() => controller.abort(), 60000);
       try {
         const opts = { method, headers: { 'Content-Type': 'application/json' }, signal: controller.signal };
         if (body) opts.body = JSON.stringify(body);
@@ -252,7 +252,7 @@
         return data;
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          throw new Error('Kết nối quá lâu (25s). Nếu Render vừa ngủ dậy, hãy bấm thử lại một lần nữa.');
+          throw new Error('Kết nối quá lâu (60s). Nếu Render vừa ngủ dậy, hãy bấm thử lại một lần nữa.');
         }
         throw err;
       } finally {
@@ -449,6 +449,7 @@
         const data = await api(`/api/user/${encodeURIComponent(currentUsername)}/auto-read`, 'POST');
         renderUser(data.user);
         const readNow = data.result.readNow || 0;
+        const surveySolved = data.result.surveySolved || 0;
         const quizLen = (data.result.quizArticles || []).length;
 
         if (readNow === 0) {
@@ -456,9 +457,13 @@
           document.getElementById('bannerText').textContent = msg;
           showToast(msg, '🎉');
         } else if (quizLen > 0) {
-          const msg = `Đã đọc xong ${readNow} bài (có ${quizLen} bài chứa câu hỏi cần tự trả lời).`;
+          const msg = `Đã đọc ${readNow} bài (tự giải ${surveySolved} bài câu hỏi, còn ${quizLen} bài cần xem lại).`;
           document.getElementById('bannerText').textContent = msg;
           showToast(msg, '📝');
+        } else if (surveySolved > 0) {
+          const msg = `Đã đọc ${readNow} bài và tự động trả lời đúng ${surveySolved} bài khảo sát!`;
+          document.getElementById('bannerText').textContent = msg;
+          showToast(msg, '✅');
         } else {
           const msg = `Đã đọc tự động xong ${readNow} bài Tin phải đọc!`;
           document.getElementById('bannerText').textContent = msg;

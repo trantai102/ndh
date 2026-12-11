@@ -211,15 +211,146 @@ function parseUnreadArticles(html) {
   return { isLoginPage, profileName, badgeCount, maxPage, articles };
 }
 
-// Chỉ kiểm tra nhanh xem bài có câu hỏi bắt buộc trả lời không (không tóm tắt để chạy siêu nhanh)
+// Kiểm tra & tự động hoàn thành khảo sát (.region-surrvey)
 function checkHasQuiz(html) {
   const $ = cheerio.load(html);
+  if ($('.region-surrvey').length > 0) return true;
   $('header, nav, footer, aside, script, style').remove();
   const radioCount = $('input[type="radio"]').length;
   const hasQuizEl = $('[class*="quiz"], [id*="quiz"], [class*="question"], [id*="question"], [class*="cau-hoi"], [class*="survey"]').length > 0;
   const lower = $('body').text().toLowerCase();
   const hasQuizKeyword = ['trả lời câu hỏi', 'gửi câu trả lời', 'nộp bài', 'chọn đáp án', 'câu hỏi kiểm tra'].some((kw) => lower.includes(kw));
   return radioCount >= 2 || hasQuizEl || hasQuizKeyword;
+}
+
+async function autoSubmitSurveyIfPresent(html, articleUrl, jar) {
+  const $ = cheerio.load(html);
+  const survey = $('.region-surrvey');
+  if (survey.length === 0) return { hasSurvey: false, solved: false };
+
+  const vccSurveyId = $('#vcc_survey_id').val() || '';
+  const vccSurveyName = $('#vcc_survey_name').val() || '';
+  const numberPass = $('#number_pass').val() || '0';
+  const slugArticle = $('#slug_article').val() || '';
+  const slDaKhaoSat = parseInt($('#SLDaKhaoSat').val() || '0', 10) || 0;
+  const numberAllow = parseInt($('#number_allow').val() || '10', 10) || 10;
+
+  if (!vccSurveyId || slDaKhaoSat >= numberAllow) {
+    return { hasSurvey: true, solved: false };
+  }
+
+  const empMatch = html.match(/log\.employee_code\s*=\s*['"]?(\d+)['"]?/);
+  const employeeCode = empMatch ? Number(empMatch[1]) : '';
+
+  const questions = survey.find('.question');
+  if (questions.length === 0) {
+    return { hasSurvey: true, solved: false };
+  }
+
+  let countCorrect = 0;
+  let attemptLogList = [];
+  const textAnswersToSave = [];
+
+  questions.each((i, qEl) => {
+    const q = $(qEl);
+    const questionId = (q.attr('id') || '').replace('question_', '');
+    const questionName = q.find('.title-question').first().text().trim();
+    const textareas = q.find('textarea');
+
+    if (textareas.length > 0) {
+      const answerVal = 'Đã đọc và tiếp thu đầy đủ nội dung bài viết.';
+      countCorrect += 1;
+      attemptLogList.push({
+        vcc_survey_id: vccSurveyId,
+        attempt_no: slDaKhaoSat + 1,
+        question_id: questionId,
+        answer_id: '',
+        question_name: questionName,
+        answer_name: answerVal,
+        is_correct: 1,
+        question_order: i + 1,
+        employee_code: employeeCode
+      });
+      textAnswersToSave.push({
+        vccSurveyId,
+        vccSurveyQuestionId: q.find('#vcc_survey_question_id').val() || questionId,
+        vccSurveyName,
+        vccSurveyQuestionName: q.find('#vcc_survey_question_name').val() || questionName,
+        answer: answerVal
+      });
+    } else {
+      let answerIds = [];
+      let answerTexts = [];
+      const correctInputs = q.find('input[correct="1"]');
+      const chosenInputs = correctInputs.length > 0 ? correctInputs : q.find('input[type="radio"], input[type="checkbox"]').first();
+
+      chosenInputs.each((_, inp) => {
+        const id = ($(inp).attr('id') || '').replace('answer_', '');
+        if (id) answerIds.push(id);
+        const txt = $(inp).siblings('p').first().text().trim() || $(inp).parent().text().trim();
+        if (txt) answerTexts.push(txt);
+      });
+
+      const isCorrect = correctInputs.length > 0 ? 1 : 0;
+      if (isCorrect) countCorrect += 1;
+
+      attemptLogList.push({
+        vcc_survey_id: vccSurveyId,
+        attempt_no: slDaKhaoSat + 1,
+        question_id: questionId,
+        answer_id: answerIds.join(','),
+        question_name: questionName,
+        answer_name: answerTexts.join(','),
+        is_correct: isCorrect,
+        question_order: i + 1,
+        employee_code: employeeCode
+      });
+    }
+  });
+
+  attemptLogList.sort((a, b) => Number(a.question_id) - Number(b.question_id));
+  attemptLogList.forEach((item, idx) => { item.question_order = idx + 1; });
+
+  const form = new FormData();
+  form.append('number_question', String(questions.length));
+  form.append('number_correct', String(countCorrect));
+  form.append('number_pass', String(numberPass));
+  form.append('slug_article', String(slugArticle));
+  form.append('url', String(articleUrl));
+  form.append('vcc_survey_id', String(vccSurveyId));
+  form.append('attemptLogList', JSON.stringify(attemptLogList));
+
+  const { res: saveRes } = await fetchWithCookies(
+    `${BASE_URL}/index.php/moduleArticle/SaveResultSurvey`,
+    { method: 'POST', body: form, referer: articleUrl },
+    jar
+  );
+
+  if (!saveRes.ok) return { hasSurvey: true, solved: false };
+  const saveText = await saveRes.text();
+  let ok = false;
+  try {
+    const parsed = JSON.parse(saveText);
+    ok = parsed && parsed.status === 'OK';
+  } catch (e) {}
+
+  if (ok && countCorrect >= Number(numberPass) && textAnswersToSave.length > 0) {
+    for (const ta of textAnswersToSave) {
+      const f2 = new FormData();
+      f2.append('vccSurveyId', ta.vccSurveyId);
+      f2.append('vccSurveyQuestionId', ta.vccSurveyQuestionId);
+      f2.append('vccSurveyName', ta.vccSurveyName);
+      f2.append('vccSurveyQuestionName', ta.vccSurveyQuestionName);
+      f2.append('answer', ta.answer);
+      await fetchWithCookies(
+        `${BASE_URL}/index.php/moduleArticle/SaveAnswerSurvey`,
+        { method: 'POST', body: f2, referer: articleUrl },
+        jar
+      ).catch(() => {});
+    }
+  }
+
+  return { hasSurvey: true, solved: ok && countCorrect >= Number(numberPass) };
 }
 
 async function fetchUnreadForUser(user) {
@@ -297,13 +428,23 @@ async function runAutoReadForUser(user) {
   const quizArticles = [];
   const jar = stringToJar(user.cookie);
 
+  let surveySolved = 0;
+
   for (const item of articles) {
     try {
       const { res } = await fetchWithCookies(item.url, { method: 'GET' }, jar);
       if (!res.ok) continue;
       const html = await res.text();
       readNow += 1;
-      if (checkHasQuiz(html)) {
+
+      const surveyRes = await autoSubmitSurveyIfPresent(html, item.url, jar);
+      if (surveyRes.hasSurvey) {
+        if (surveyRes.solved) {
+          surveySolved += 1;
+        } else {
+          quizArticles.push({ title: item.title, url: item.url, time: item.time });
+        }
+      } else if (checkHasQuiz(html)) {
         quizArticles.push({ title: item.title, url: item.url, time: item.time });
       }
     } catch (e) {}
@@ -322,7 +463,7 @@ async function runAutoReadForUser(user) {
     user.unreadCount = quizArticles.length;
   }
 
-  return { total: articles.length, readNow, quizArticles };
+  return { total: articles.length, readNow, surveySolved, quizArticles };
 }
 
 function sanitizeUser(u) {
