@@ -156,14 +156,29 @@ function parseUnreadArticles(html) {
   const isLoginPage = $('#user_password').length > 0;
 
   let profileName = '';
+  let badgeCount = null;
   const reqMenuLink = $('a[href*="tin-chua-doc"]').filter((_, el) => $(el).text().toLowerCase().includes('tin phải đọc')).first();
   if (reqMenuLink.length) {
+    const badgeMatch = reqMenuLink.text().match(/\d+/);
+    if (badgeMatch) badgeCount = parseInt(badgeMatch[0], 10);
+
     const parentUl = reqMenuLink.closest('ul');
     const toggle = parentUl.length ? parentUl.prevAll('a, button, .dropdown-toggle').first() : reqMenuLink.closest('.dropdown, li').find('> a, > button').first();
     if (toggle.length) {
       profileName = toggle.clone().find('span.badge, .badge, .label, i').remove().end().text().replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
     }
   }
+
+  // Kiểm tra các trang phân trang (?page=2, ?page=3...)
+  let maxPage = 1;
+  $('a[href*="page="]').each((_, el) => {
+    const href = $(el).attr('href') || '';
+    const m = href.match(/[?&]page=(\d+)/);
+    if (m) {
+      const p = parseInt(m[1], 10);
+      if (p > maxPage && p <= 20) maxPage = p;
+    }
+  });
 
   const seen = new Set();
   const articles = [];
@@ -193,7 +208,7 @@ function parseUnreadArticles(html) {
     articles.push({ url: fullUrl, title: title || fullUrl, time });
   });
 
-  return { isLoginPage, profileName, articles };
+  return { isLoginPage, profileName, badgeCount, maxPage, articles };
 }
 
 // Chỉ kiểm tra nhanh xem bài có câu hỏi bắt buộc trả lời không (không tóm tắt để chạy siêu nhanh)
@@ -239,9 +254,36 @@ async function fetchUnreadForUser(user) {
     user.fullName = parsed.profileName;
   }
 
-  user.unreadCount = parsed.articles.length;
+  // Gom tất cả bài viết từ trang 1 đến các trang tiếp theo (nếu có nhiều hơn 10 bài)
+  const allArticles = [...parsed.articles];
+  const seenUrls = new Set(allArticles.map((a) => a.url));
+  const totalPagesEstimate = parsed.badgeCount && parsed.articles.length > 0
+    ? Math.max(parsed.maxPage, Math.ceil(parsed.badgeCount / parsed.articles.length))
+    : parsed.maxPage;
+
+  for (let page = 2; page <= Math.min(totalPagesEstimate, 20); page++) {
+    try {
+      const { res: pRes } = await fetchWithCookies(`${BASE_URL}/tin-chua-doc?page=${page}`, { method: 'GET' }, jar);
+      if (!pRes.ok) break;
+      const pHtml = await pRes.text();
+      const pParsed = parseUnreadArticles(pHtml);
+      let added = 0;
+      for (const item of pParsed.articles) {
+        if (!seenUrls.has(item.url)) {
+          seenUrls.add(item.url);
+          allArticles.push(item);
+          added += 1;
+        }
+      }
+      if (added === 0) break;
+    } catch (e) {
+      break;
+    }
+  }
+
+  user.unreadCount = parsed.badgeCount !== null ? Math.max(allArticles.length, parsed.badgeCount) : allArticles.length;
   user.lastSyncAt = new Date().toISOString();
-  return parsed.articles;
+  return allArticles;
 }
 
 async function runAutoReadForUser(user) {
